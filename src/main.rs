@@ -52,6 +52,22 @@ fn main() {
                     if window.is_floating {
                         continue;
                     }
+
+                    let Ok(Ok(Response::FocusedWindow(focused_window))) =
+                        cmd_socket.send(Request::FocusedWindow)
+                    else {
+                        log::error!("Failed to request output");
+                        exit(1);
+                    };
+
+                    if let Some(focused_window) = focused_window {
+                        if focused_window.id != window.id {
+                            continue;
+                        }
+                    } else {
+                        continue;
+                    }
+
                     let Some(current_workspace_id) = window.workspace_id else {
                         continue;
                     };
